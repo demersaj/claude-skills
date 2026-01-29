@@ -33,7 +33,7 @@ Run these four steps **in sequence**. Each step builds on the previous. Preserve
 
 **Prompt to run:**
 
-> Rewrite my experience section to naturally include those keywords. Use the Google X-Y-Z formula: "Accomplished X, as measured by Y, by doing Z."
+> Rewrite my experience section to naturally include those keywords. Use the Google X-Y-Z formula: "Accomplished X, as measured by Y, by doing Z." Use at most 3–4 bullet points per role. Prioritize the most impactful, keyword-rich achievements.
 
 **Input:** User's resume + the 5 keywords from Step 1  
 **Output:** Full updated resume with rewritten experience section. This becomes the **updated resume** used in Steps 3–4 and for the final PDF.
@@ -66,13 +66,22 @@ Run these four steps **in sequence**. Each step builds on the previous. Preserve
 
 1. Take the **updated resume** from Step 2 (with any ATS fixes from Step 3 if applied).
 2. Ensure it is in clean Markdown or plain text format.
-3. Run the PDF generation script:
+3. **Extract the company name from the job description**—read the job description and identify the hiring company (e.g., "Acme Corp", "Google", "Stripe"). This name is required for the PDF.
+4. Run the PDF generation script (uses fixed font size—do NOT reduce font to fit). The script appends the company name to the filename automatically:
 
 ```bash
-python ~/.claude/skills/job-app-resume/scripts/resume_to_pdf.py "path/to/updated_resume.md" -o "tailored_resume.pdf"
+python ~/.claude/skills/job-app-resume/scripts/resume_to_pdf.py "path/to/updated_resume.md" -c "Company Name"
 ```
 
-4. Confirm the PDF was created and provide the file path to the user.
+Output filename: `Andrew Demers Resume <company-name>.pdf` (e.g., `Andrew Demers Resume Acme_Corp.pdf`). The `-o` flag is optional; omit it to use the auto-generated filename.
+
+5. **If the PDF is multi-page:** Reduce bullet points in the experience section until it fits on one page:
+   - Remove the **least relevant** bullet points first (those with fewest keywords from Step 1).
+   - Aim for 2–3 bullets per role for recent jobs; 1–2 for older roles.
+   - Save the trimmed resume and re-run the script. Repeat until the output is one page.
+6. Confirm the PDF was created and provide the file path to the user.
+
+**Output format:** Always a **one-page PDF** with title and filename: `Andrew Demers Resume <company-name>`. Achieve one page by **reducing bullet points**, never by shrinking font size.
 
 ## Output Summary
 
@@ -80,7 +89,7 @@ Deliver to the user:
 
 | Deliverable | Location |
 |-------------|----------|
-| Updated resume (PDF) | `tailored_resume.pdf` (or user-specified path) |
+| Updated resume (PDF) | `Andrew Demers Resume <CompanyName>.pdf` |
 | Match analysis | From Step 1 (score + keywords) |
 | ATS issues & fixes | From Step 3 |
 | Interview Q&A | `interview-prep.md` or equivalent |
@@ -90,4 +99,5 @@ Deliver to the user:
 - If the resume is a PDF, extract text first (e.g., `pdftotext`, `pypdf`, or `pdfplumber`).
 - For PDF extraction: `pip install pypdf` then use `pypdf.PdfReader` to extract text.
 - If the user only wants specific steps, run those steps and skip the rest.
-- Default output filename: `tailored_resume_[CompanyRole].pdf` when the role is clear from the job description.
+- The `-c` / `--company` flag is **required**—always extract the company name from the job description (look in the header, "About [Company]", or opening paragraph).
+- The PDF script prints page count (e.g., "Created: X.pdf (2 pages)") and exits with code 1 if multi-page—trim bullets and retry.
